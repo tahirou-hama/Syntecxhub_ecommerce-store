@@ -1,4 +1,4 @@
-import app from "./app.js";
+﻿import app from "./app.js";
 import { env } from "./config/env.js";
 import {
   connectDatabase,
@@ -19,10 +19,17 @@ const startServer = async () => {
       );
     });
 
-    server.on("error", (error) => {
+    server.on("error", async (error) => {
       console.error("HTTP server error:", error);
+
+      try {
+        await disconnectDatabase();
+      } catch (databaseError) {
+        console.error("Database cleanup error:", databaseError);
+      }
+
       process.exitCode = 1;
-    })
+    });
   } catch (error) {
     console.error("Failed to start the server:", error.message);
 
@@ -37,48 +44,49 @@ const startServer = async () => {
 };
 
 const shutdown = (signal) => {
- if (isShuttingDown) {
-  console.log("Shutdown already in progress.");
-  return;
- }
-
- isShuttingDown = true;
-
- console.log(`${signal} received. Shutting down gracefully...`);
- shutdownTimeout = setTimeout(() => {
-  console.error("Graceful shutdown time out. Forcing exit.");
-  process.exit(1);
- }, 10000);
-
- shutdownTimeout.unref();
-
- const closeResources = async () => {
-  try {
-    if (server) {
-      await new Promise((resolve, reject) => {
-        server.close((error) => {
-          if (error) {
-            reject(error);
-            return;
-          }
-
-          resolve();
-        });
-      });
-    }
-
-    await disconnectDatabase();
-
-    console.log("Server and database closed successfully.");
-  } catch (error) {
-    console.error("Error during shutdown:", error);
-    process.exitCode = 1;
-  } finally {
-    clearTimeout(shutdownTimeout);
+  if (isShuttingDown) {
+    console.log("Shutdown already in progress.");
+    return;
   }
- };
 
- closeResources();
+  isShuttingDown = true;
+
+  console.log(`${signal} received. Shutting down gracefully...`);
+
+  shutdownTimeout = setTimeout(() => {
+    console.error("Graceful shutdown timeout. Forcing exit.");
+    process.exit(1);
+  }, 10000);
+
+  shutdownTimeout.unref();
+
+  const closeResources = async () => {
+    try {
+      if (server) {
+        await new Promise((resolve, reject) => {
+          server.close((error) => {
+            if (error) {
+              reject(error);
+              return;
+            }
+
+            resolve();
+          });
+        });
+      }
+
+      await disconnectDatabase();
+
+      console.log("Server and database closed successfully.");
+    } catch (error) {
+      console.error("Error during shutdown:", error);
+      process.exitCode = 1;
+    } finally {
+      clearTimeout(shutdownTimeout);
+    }
+  };
+
+  closeResources();
 };
 
 process.on("SIGINT", () => shutdown("SIGINT"));
