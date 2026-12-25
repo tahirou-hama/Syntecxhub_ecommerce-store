@@ -1,4 +1,9 @@
 ﻿const errorHandler = (error, req, res, next) => {
+  // Let Express handle errors when the response has already started.
+  if (res.headersSent) {
+    return next(error);
+  }
+
   const statusCode =
     Number.isInteger(error.statusCode) &&
     error.statusCode >= 400 &&
@@ -10,7 +15,7 @@
     console.error(error);
   }
 
-  res.status(statusCode).json({
+  return res.status(statusCode).json({
     success: false,
     message:
       statusCode === 500
