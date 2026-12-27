@@ -1,7 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { registerSchema } from "../../../src/validators/authSchemas.js";
+import {
+  registerSchema,
+  loginSchema,
+} from "../../../src/validators/authSchemas.js";
 
 describe("Registration schema", () => {
   it("accepts valid registration data", () => {
@@ -73,5 +76,63 @@ describe("Registration schema", () => {
 
     assert.equal("role" in result, false);
     assert.equal("isActive" in result, false);
+  });
+});
+
+describe("Login schema", () => {
+  it("accepts valid login data", () => {
+    const result = loginSchema.safeParse({
+      email: "customer@example.com",
+      password: "correct-password",
+    });
+
+    assert.equal(result.success, true);
+  });
+
+  it("trims and normalizes email addresses", () => {
+    const result = loginSchema.parse({
+      email: "  CUSTOMER@EXAMPLE.COM  ",
+      password: "correct-password",
+    });
+
+    assert.equal(result.email, "customer@example.com");
+  });
+
+  it("rejects invalid email addresses", () => {
+    const result = loginSchema.safeParse({
+      email: "invalid-email",
+      password: "correct-password",
+    });
+
+    assert.equal(result.success, false);
+  });
+
+  it("rejects missing passwords", () => {
+    const result = loginSchema.safeParse({
+      email: "customer@example.com",
+      password: "",
+    });
+
+    assert.equal(result.success, false);
+  });
+
+  it("rejects missing email addresses", () => {
+    const result = loginSchema.safeParse({
+      password: "correct-password",
+    });
+
+    assert.equal(result.success, false);
+  });
+
+  it("does not include unrecognized properties", () => {
+    const result = loginSchema.parse({
+      email: "customer@example.com",
+      password: "correct-password",
+      role: "admin",
+      isActive: true,
+    });
+
+    assert.equal(result.role, undefined);
+    assert.equal(result.isActive, undefined);
   });
 });

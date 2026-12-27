@@ -1,7 +1,8 @@
-import express from "express";
+﻿import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
+import cookieParser from "cookie-parser";
 
 import { env } from "./config/env.js";
 import healthRoutes from "./routes/healthRoutes.js";
@@ -23,6 +24,8 @@ app.use(
 );
 
 app.use(express.json({ limit: "10kb" }));
+
+app.use(cookieParser());
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

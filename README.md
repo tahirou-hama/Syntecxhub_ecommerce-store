@@ -38,7 +38,62 @@ Development environment and initial repository setup.
 
 ## Development
 
-Development and setup instructions will be added as the application is implemented.
+### Prerequisites
+
+- Node.js and npm
+- MongoDB connection string
+- A MongoDB deployment that supports transactions (required for database integration tests)
+
+### Backend Setup
+
+Open a terminal in the `server/` directory:
+
+```bash
+npm install
+```
+
+Create a `.env` file based on `.env.example` and configure the required environment variables:
+
+- `MONGODB_URI` — MongoDB connection string for the application database.
+- `JWT_ACCESS_SECRET` — a randomly generated secret containing at least 64 characters.
+- `CLIENT_URL` — frontend origin, defaulting to `http://localhost:5173`.
+- `MONGODB_TEST_URI` — connection string for the dedicated `ecommerce_store_test` database, used only by database integration tests.
+
+Never commit `.env` or expose credentials and secrets.
+
+### Running the Backend
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Start the application normally:
+
+```bash
+npm start
+```
+
+### Testing
+
+Run the automated backend test suite:
+
+```bash
+npm test
+```
+
+Run the MongoDB transaction integration tests separately:
+
+```bash
+npm run test:database
+```
+
+The database integration tests require `MONGODB_TEST_URI` to point to a dedicated database named `ecommerce_store_test`. They must not use the application database. The test script validates the database name before connecting and cleans up only the records created by its tests.
+
+### Environment Configuration
+
+See `server/.env.example` for the available environment variables and their example values. Use separate databases and credentials for development, testing, and production.
 
 ## License
 
