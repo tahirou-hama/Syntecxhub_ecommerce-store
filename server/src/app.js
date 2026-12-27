@@ -9,6 +9,7 @@ import healthRoutes from "./routes/healthRoutes.js";
 import notFoundHandler from "./middleware/notFoundHandler.js";
 import errorHandler from "./middleware/errorHandler.js";
 import authRoutes from "./routes/authRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
 
 const app = express();
 
@@ -39,6 +40,8 @@ app.use("/api/v1", apiLimiter);
 app.use("/api/v1", healthRoutes);
 
 app.use("/api/v1/auth", authRoutes);
+
+app.use("/api/v1/products", productRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
