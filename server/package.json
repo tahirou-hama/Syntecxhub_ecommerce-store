@@ -7,7 +7,7 @@
         "test": "node --test",
         "dev": "node --watch src/server.js",
         "start": "node src/server.js",
-        "test:database": "node --test database-tests/authTransactions.js database-tests/productPersistence.js"
+        "test:database": "node --test database-tests/authTransactions.js database-tests/productPersistence.js database-tests/cartPersistence.js"
     },
     "keywords": [],
     "author": "",
