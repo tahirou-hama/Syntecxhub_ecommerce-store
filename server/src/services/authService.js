@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import mongoose from "mongoose";
+import { runInMongoTransaction } from "../infrastructure/database/transaction.js";
 
 import User from "../models/User.js";
 import Session from "../models/Session.js";
@@ -34,17 +34,6 @@ const createSafeUser = (user) => ({
   createdAt: user.createdAt,
 });
 
-const runInMongoTransaction = async (operation) => {
-  const databaseSession = await mongoose.startSession();
-
-  try {
-    return await databaseSession.withTransaction(() =>
-      operation(databaseSession),
-    );
-  } finally {
-    await databaseSession.endSession();
-  }
-};
 
 export const createAuthService = ({
   UserModel = User,
