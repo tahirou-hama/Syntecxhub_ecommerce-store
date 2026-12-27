@@ -59,6 +59,25 @@ export const createAuthenticateMiddleware = ({
       const user = await UserModel.findById(session.user);
 
       if (!user || !user.isActive) {
+        if (user && !user.isActive) {
+          await SessionModel.findOneAndUpdate(
+            {
+              _id: session._id,
+              user: session.user,
+              revokedAt: null,
+            },
+            {
+              $set: {
+                revokedAt: clock(),
+                revokeReason: "account_deactivated",
+              },
+            },
+            {
+              returnDocument: "after",
+            },
+          );
+        }
+
         return res.status(401).json({
           success: false,
           message: "Authentication required.",

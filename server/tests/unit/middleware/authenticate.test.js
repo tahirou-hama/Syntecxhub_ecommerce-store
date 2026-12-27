@@ -178,32 +178,98 @@ describe("Authentication middleware", () => {
     });
   });
 
-  it("should reject inactive users", async () => {
+  it("should revoke inactive users' sessions permanently, even after reactivation", async () => {
+    let isActive = false;
+    let revokedAt = null;
+    let revokeReason = null;
+    let receivedRevocationQuery;
+    let receivedRevocationUpdate;
+
     const middleware = createAuthenticateMiddleware(
       createDependencies({
+        SessionModel: {
+          findOne: async () =>
+            revokedAt === null ? validSession : null,
+
+          findOneAndUpdate: async (query, update) => {
+            receivedRevocationQuery = query;
+            receivedRevocationUpdate = update;
+
+            if (
+              query._id === validSession._id &&
+              query.user === validSession.user &&
+              query.revokedAt === null &&
+              revokedAt === null
+            ) {
+              revokedAt = update.$set.revokedAt;
+              revokeReason = update.$set.revokeReason;
+            }
+
+            return null;
+          },
+        },
+
         UserModel: {
           findById: async () => ({
             ...activeUser,
-            isActive: false,
+            isActive,
           }),
         },
       }),
     );
 
-    const req = createRequest();
-    const res = createResponse();
-    let nextCalled = false;
+    // First request: the account is inactive.
+    const firstResponse = createResponse();
+    let firstNextCalled = false;
 
-    await middleware(req, res, () => {
-      nextCalled = true;
+    await middleware(createRequest(), firstResponse, () => {
+      firstNextCalled = true;
     });
 
-    assert.equal(res.statusCode, 401);
+    assert.equal(firstResponse.statusCode, 401);
     assert.equal(
-      res.body.message,
+      firstResponse.body.message,
       "Authentication required.",
     );
-    assert.equal(nextCalled, false);
+    assert.equal(firstNextCalled, false);
+
+    assert.deepEqual(receivedRevocationQuery, {
+      _id: validSession._id,
+      user: validSession.user,
+      revokedAt: null,
+    });
+
+    assert.ok(revokedAt instanceof Date);
+    assert.equal(
+      revokedAt.toISOString(),
+      "2026-12-26T12:00:00.000Z",
+    );
+    assert.deepEqual(receivedRevocationUpdate, {
+      $set: {
+        revokedAt,
+        revokeReason: "account_deactivated",
+      },
+    });
+    assert.equal(revokeReason, "account_deactivated");
+
+    // Second request: the account has been reactivated,
+    // but its previously revoked session must remain invalid.
+    isActive = true;
+
+    const secondResponse = createResponse();
+    let secondNextCalled = false;
+
+    await middleware(createRequest(), secondResponse, () => {
+      secondNextCalled = true;
+    });
+
+    assert.equal(secondResponse.statusCode, 401);
+    assert.equal(
+      secondResponse.body.message,
+      "Session is invalid or expired.",
+    );
+    assert.equal(secondNextCalled, false);
+    assert.equal(revokeReason, "account_deactivated");
   });
 
   it("should reject requests when the user no longer exists", async () => {
