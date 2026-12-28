@@ -2,19 +2,36 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertCircle, ArrowRight, Package, Search } from "lucide-react";
 import productService from "../features/products/productService";
-import { formatPrice } from "../utils/formatPrice";
+import {
+  formatPrice,
+  formatPriceInput,
+  getPriceInputStep,
+  parsePriceInput,
+} from "../utils/formatPrice";
 
 const PAGE_SIZE = 12;
 
-const getInitialFilters = (params) => ({
-  search: params.get("search") || "",
-  category: params.get("category") || "",
-  currency: params.get("currency") || "",
-  minPrice: params.get("minPrice") || "",
-  maxPrice: params.get("maxPrice") || "",
-  sortBy: params.get("sortBy") || "createdAt",
-  sortOrder: params.get("sortOrder") || "desc",
-});
+const getInitialFilters = (params) => {
+  const currency = params.get("currency") || "";
+  const minPrice = params.get("minPrice");
+  const maxPrice = params.get("maxPrice");
+
+  return {
+    search: params.get("search") || "",
+    category: params.get("category") || "",
+    currency,
+    minPrice:
+      minPrice === null
+        ? ""
+        : formatPriceInput(Number(minPrice), currency),
+    maxPrice:
+      maxPrice === null
+        ? ""
+        : formatPriceInput(Number(maxPrice), currency),
+    sortBy: params.get("sortBy") || "createdAt",
+    sortOrder: params.get("sortOrder") || "desc",
+  };
+};
 
 function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -103,10 +120,21 @@ function ProductsContent({ searchParams, setSearchParams }) {
       return;
     }
 
+    let minPrice;
+    let maxPrice;
+
+    try {
+      minPrice = parsePriceInput(filters.minPrice, filters.currency);
+      maxPrice = parsePriceInput(filters.maxPrice, filters.currency);
+    } catch (priceError) {
+      setError(priceError.message);
+      return;
+    }
+
     if (
-      filters.minPrice !== "" &&
-      filters.maxPrice !== "" &&
-      Number(filters.minPrice) > Number(filters.maxPrice)
+      minPrice !== null &&
+      maxPrice !== null &&
+      minPrice > maxPrice
     ) {
       setError("The minimum price cannot exceed the maximum price.");
       return;
@@ -115,10 +143,18 @@ function ProductsContent({ searchParams, setSearchParams }) {
     const nextParams = {};
 
     Object.entries(filters).forEach(([key, value]) => {
-      if (value !== "") {
+      if (key !== "minPrice" && key !== "maxPrice" && value !== "") {
         nextParams[key] = value;
       }
     });
+
+    if (minPrice !== null) {
+      nextParams.minPrice = String(minPrice);
+    }
+
+    if (maxPrice !== null) {
+      nextParams.maxPrice = String(maxPrice);
+    }
 
     nextParams.page = "1";
     setSearchParams(nextParams);
@@ -198,7 +234,7 @@ function ProductsContent({ searchParams, setSearchParams }) {
                   name="minPrice"
                   type="number"
                   min="0"
-                  step="1"
+                  step={getPriceInputStep(filters.currency)}
                   placeholder="Min"
                   value={filters.minPrice}
                   onChange={updateFilter}
@@ -213,7 +249,7 @@ function ProductsContent({ searchParams, setSearchParams }) {
                   name="maxPrice"
                   type="number"
                   min="0"
-                  step="1"
+                  step={getPriceInputStep(filters.currency)}
                   placeholder="Max"
                   value={filters.maxPrice}
                   onChange={updateFilter}
