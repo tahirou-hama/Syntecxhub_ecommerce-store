@@ -5,20 +5,10 @@ import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import ProductsPage from "./pages/ProductsPage";
+import ProductDetailsPage from "./pages/ProductDetailsPage";
+import CartPage from "./pages/CartPage";
 import "./App.css";
-
-function ComingSoonPage({ title, description }) {
-  return (
-    <main className="coming-soon-page">
-      <span className="eyebrow">COMING NEXT</span>
-      <h1>{title}</h1>
-      <p>{description}</p>
-      <p className="coming-soon-note">
-        This section will become available as we build the storefront.
-      </p>
-    </main>
-  );
-}
 
 function App() {
   return (
@@ -27,26 +17,11 @@ function App() {
 
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route
-          path="/products"
-          element={
-            <ComingSoonPage
-              title="Explore our products."
-              description="The product catalogue is coming next."
-            />
-          }
-        />
+        <Route path="/products" element={<ProductsPage />} />
+        <Route path="/products/:slug" element={<ProductDetailsPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route
-          path="/cart"
-          element={
-            <ComingSoonPage
-              title="Your shopping cart."
-              description="Your cart experience is coming soon."
-            />
-          }
-        />
+        <Route path="/cart" element={<CartPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
 

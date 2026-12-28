@@ -2,11 +2,13 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
+import { useCart } from "../../context/useCart";
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { itemCount } = useCart();
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -82,10 +84,15 @@ function Header() {
             to="/cart"
             className="cart-link"
             onClick={closeMenu}
-            aria-label="Shopping cart"
+            aria-label={`Shopping cart, ${itemCount} items`}
           >
             <ShoppingBag size={19} />
             <span>Cart</span>
+            {itemCount > 0 && (
+              <span className="cart-count" aria-hidden="true">
+                {itemCount}
+              </span>
+            )}
           </NavLink>
 
           {logoutError && (
