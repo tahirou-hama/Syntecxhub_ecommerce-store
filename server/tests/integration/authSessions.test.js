@@ -165,7 +165,7 @@ describe("POST /api/v1/auth/refresh", () => {
     const cookies = response.headers["set-cookie"];
 
     assert.ok(Array.isArray(cookies));
-    assert.equal(cookies.length, 3);
+    assert.equal(cookies.length, 4);
 
     const accessCookie = cookies.find((cookie) =>
       cookie.startsWith("accessToken="),
@@ -190,7 +190,7 @@ describe("POST /api/v1/auth/refresh", () => {
     assert.match(refreshCookie, /Path=\/api\/v1\/auth(?:;|$)/i);
 
     assert.doesNotMatch(csrfCookie, /HttpOnly/i);
-    assert.match(csrfCookie, /Path=\/api\/v1(?:;|$)/i);
+    assert.match(csrfCookie, /Path=\/(?:;|$)/i);
   });
 
   it("passes a consumed refresh token to the service for replay detection", async (t) => {
@@ -296,7 +296,7 @@ describe("POST /api/v1/auth/logout", () => {
     const cookies = response.headers["set-cookie"];
 
     assert.ok(Array.isArray(cookies));
-    assert.equal(cookies.length, 3);
+    assert.equal(cookies.length, 4);
 
     const accessCookie = cookies.find((cookie) =>
       cookie.startsWith("accessToken="),
@@ -316,7 +316,7 @@ describe("POST /api/v1/auth/logout", () => {
 
     assert.match(accessCookie, /Path=\/api\/v1(?:;|$)/i);
     assert.match(refreshCookie, /Path=\/api\/v1\/auth(?:;|$)/i);
-    assert.match(csrfCookie, /Path=\/api\/v1(?:;|$)/i);
+    assert.match(csrfCookie, /Path=\/(?:;|$)/i);
 
     assert.match(accessCookie, /Expires=Thu, 01 Jan 1970/i);
     assert.match(refreshCookie, /Expires=Thu, 01 Jan 1970/i);

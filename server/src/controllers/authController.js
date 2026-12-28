@@ -1,4 +1,4 @@
-﻿import authService from "../services/authService.js";
+import authService from "../services/authService.js";
 import { env } from "../config/env.js";
 import { getAccessTokenMaxAge } from "../utils/tokens.js";
 
@@ -38,8 +38,11 @@ const setAuthCookies = (res, result) => {
   res.cookie(
     "csrfToken",
     result.csrfToken,
-    getCookieOptions("/api/v1", REFRESH_COOKIE_MAX_AGE, false),
+    getCookieOptions("/", REFRESH_COOKIE_MAX_AGE, false),
   );
+
+  // Remove the legacy CSRF cookie scoped to the API path.
+  res.clearCookie("csrfToken", getClearCookieOptions("/api/v1", false));
 };
 
 const clearAuthCookies = (res) => {
@@ -47,6 +50,7 @@ const clearAuthCookies = (res) => {
 
   res.clearCookie("refreshToken", getClearCookieOptions("/api/v1/auth"));
 
+  res.clearCookie("csrfToken", getClearCookieOptions("/", false));
   res.clearCookie("csrfToken", getClearCookieOptions("/api/v1", false));
 };
 

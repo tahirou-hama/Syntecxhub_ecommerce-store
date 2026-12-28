@@ -183,7 +183,7 @@ describe("POST /api/v1/auth/login", () => {
     const cookies = response.headers["set-cookie"];
 
     assert.ok(Array.isArray(cookies));
-    assert.equal(cookies.length, 3);
+    assert.equal(cookies.length, 4);
 
     const accessCookie = cookies.find((cookie) =>
       cookie.startsWith("accessToken="),
@@ -216,7 +216,7 @@ describe("POST /api/v1/auth/login", () => {
 
     assert.doesNotMatch(csrfCookie, /HttpOnly/i);
     assert.match(csrfCookie, /SameSite=Lax/i);
-    assert.match(csrfCookie, /Path=\/api\/v1(?:;|$)/i);
+    assert.match(csrfCookie, /Path=\/(?:;|$)/i);
     assert.match(csrfCookie, /Max-Age=604800/i);
 
     // The CSRF token must not appear in the JSON response.
