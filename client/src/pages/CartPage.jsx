@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
@@ -125,6 +125,11 @@ function CartPage() {
 
   const items = cart.items || [];
   const hasItems = items.length > 0;
+  const hasUnavailableItems = items.some(
+    (item) => !item.isAvailable || !item.product,
+  );
+  const canCheckout =
+    hasItems && !hasUnavailableItems && !error && !busyAction;
 
   return (
     <main className="cart-page">
@@ -341,10 +346,20 @@ function CartPage() {
             </div>
 
             <p className="cart-summary-note">
-              Shipping and payment will be calculated during checkout.
+              Shipping costs are not included in these subtotals. Payment
+              integration is not yet enabled; payment will remain pending.
             </p>
 
-            <Link className="button button-primary cart-continue-button" to="/products">
+            {canCheckout && (
+              <Link
+                className="button button-primary cart-continue-button"
+                to="/checkout"
+              >
+                Proceed to checkout
+              </Link>
+            )}
+
+            <Link className="button button-secondary cart-continue-button" to="/products">
               Continue shopping
             </Link>
           </aside>
