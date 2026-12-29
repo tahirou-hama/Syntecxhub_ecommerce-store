@@ -1,0 +1,232 @@
+.checkout-page {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 56px 0 80px;
+}
+
+.checkout-heading {
+  margin-bottom: 32px;
+}
+
+.checkout-heading h1 {
+  margin: 10px 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 500;
+}
+
+.checkout-heading p,
+.checkout-section-heading p {
+  color: var(--color-muted);
+}
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.85fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.checkout-form-card,
+.checkout-summary,
+.checkout-access-message {
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-white);
+}
+
+.checkout-section-heading {
+  margin-bottom: 24px;
+}
+
+.checkout-section-heading h2,
+.checkout-summary h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 500;
+}
+
+.checkout-section-heading p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.checkout-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.checkout-summary {
+  position: sticky;
+  top: 24px;
+}
+
+.checkout-summary-count {
+  margin: 0 0 22px;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.checkout-summary-items {
+  display: grid;
+  gap: 16px;
+}
+
+.checkout-summary-item,
+.checkout-summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.checkout-summary-item {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+
+.checkout-summary-item > div {
+  display: grid;
+  gap: 5px;
+}
+
+.checkout-summary-item span {
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.checkout-summary-item > strong,
+.checkout-summary-total strong {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.checkout-summary-totals {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.checkout-summary-totals h3 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+}
+
+.checkout-summary-total {
+  font-size: 0.92rem;
+}
+
+.checkout-summary-note,
+.checkout-security-note {
+  color: var(--color-muted);
+  font-size: 0.83rem;
+  line-height: 1.6;
+}
+
+.checkout-summary-note {
+  margin: 22px 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+}
+
+.checkout-security-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.checkout-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  border: 1px solid #e7b9a8;
+  border-radius: 8px;
+  background: #fff6f2;
+  color: #91462d;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.checkout-alert svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.checkout-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.checkout-back-link:hover {
+  color: var(--color-accent-dark);
+}
+
+.checkout-status {
+  padding: 50px 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.checkout-access-message {
+  max-width: 560px;
+  margin: 30px auto;
+  text-align: center;
+}
+
+.checkout-access-message h1 {
+  margin-top: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+.checkout-access-message p {
+  margin-bottom: 24px;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.checkout-access-message .checkout-back-link {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+@media (max-width: 900px) {
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .checkout-page {
+    width: calc(100% - 32px);
+    padding: 36px 0 56px;
+  }
+
+  .checkout-form-card,
+  .checkout-summary,
+  .checkout-access-message {
+    padding: 20px;
+  }
+
+  .checkout-form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
