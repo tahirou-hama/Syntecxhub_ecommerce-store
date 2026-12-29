@@ -10,6 +10,8 @@ import ProductDetailsPage from "./pages/ProductDetailsPage";
 import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import OrderConfirmationPage from "./pages/OrderConfirmationPage";
+import MyOrdersPage from "./pages/MyOrdersPage";
+import OrderDetailsPage from "./pages/OrderDetailsPage";
 import "./App.css";
 
 function App() {
@@ -29,6 +31,8 @@ function App() {
           path="/orders/:orderId/confirmation"
           element={<OrderConfirmationPage />}
         />
+        <Route path="/orders" element={<MyOrdersPage />} />
+        <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
 
