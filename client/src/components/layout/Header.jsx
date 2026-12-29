@@ -54,6 +54,12 @@ function Header() {
             Shop
           </NavLink>
 
+          {!isLoading && isAuthenticated && user?.role === "customer" && (
+            <NavLink to="/orders" className={navClass} onClick={closeMenu}>
+              My Orders
+            </NavLink>
+          )}
+
           {!isLoading && !isAuthenticated && (
             <>
               <NavLink to="/login" className={navClass} onClick={closeMenu}>
