@@ -1,8 +1,9 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 
 import {
   listProducts,
   getManagedProducts,
+  getManagedProductById,
   getProductBySlug,
   createProduct,
   updateProduct,
@@ -33,10 +34,7 @@ export const createProductRouter = ({
 } = {}) => {
   const router = Router();
 
-  const staffOrAdmin = requireRole(
-    USER_ROLES.STAFF,
-    USER_ROLES.ADMIN,
-  );
+  const staffOrAdmin = requireRole(USER_ROLES.STAFF, USER_ROLES.ADMIN);
 
   const adminOnly = requireRole(USER_ROLES.ADMIN);
 
@@ -54,6 +52,14 @@ export const createProductRouter = ({
     staffOrAdmin,
     validateRequest(productListQuerySchema, "query"),
     getManagedProducts,
+  );
+
+  router.get(
+    "/manage/:id",
+    authenticateMiddleware,
+    staffOrAdmin,
+    validateRequest(productIdParamsSchema, "params"),
+    getManagedProductById,
   );
 
   router.get(

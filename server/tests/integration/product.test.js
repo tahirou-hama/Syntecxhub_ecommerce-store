@@ -269,6 +269,89 @@ describe("GET /api/v1/products/manage", () => {
   });
 });
 
+describe("GET /api/v1/products/manage/:id", () => {
+  it("allows staff to retrieve a managed product by ID", async (t) => {
+    let receivedId;
+
+    t.mock.method(productService, "getManagedProductById", async (id) => {
+      receivedId = id;
+      return sampleProduct;
+    });
+
+    const response = await request(createTestApp({ role: "staff" }))
+      .get(`/api/v1/products/manage/${PRODUCT_ID}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.success, true);
+    assert.equal(response.body.data.product._id, PRODUCT_ID);
+    assert.equal(receivedId, PRODUCT_ID);
+  });
+
+  it("allows administrators to retrieve a managed product by ID", async (t) => {
+    t.mock.method(productService, "getManagedProductById", async () => ({
+      ...sampleProduct,
+      isActive: false,
+    }));
+
+    const response = await request(createTestApp({ role: "admin" }))
+      .get(`/api/v1/products/manage/${PRODUCT_ID}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.data.product.isActive, false);
+  });
+
+  it("denies customers access to managed product details", async (t) => {
+    let serviceCalled = false;
+
+    t.mock.method(productService, "getManagedProductById", async () => {
+      serviceCalled = true;
+      return sampleProduct;
+    });
+
+    const response = await request(createTestApp({ role: "customer" }))
+      .get(`/api/v1/products/manage/${PRODUCT_ID}`);
+
+    assert.equal(response.status, 403);
+    assert.equal(serviceCalled, false);
+  });
+
+  it("requires authentication to retrieve managed product details", async () => {
+    const response = await request(
+      createTestApp({ authenticated: false }),
+    ).get(`/api/v1/products/manage/${PRODUCT_ID}`);
+
+    assert.equal(response.status, 401);
+  });
+
+  it("rejects an invalid product ID before calling the service", async (t) => {
+    let serviceCalled = false;
+
+    t.mock.method(productService, "getManagedProductById", async () => {
+      serviceCalled = true;
+      return sampleProduct;
+    });
+
+    const response = await request(createTestApp())
+      .get("/api/v1/products/manage/not-an-object-id");
+
+    assert.equal(response.status, 400);
+    assert.equal(serviceCalled, false);
+  });
+
+  it("passes product not-found errors to the central error handler", async (t) => {
+    t.mock.method(productService, "getManagedProductById", async () => {
+      const error = new Error("Product not found.");
+      error.statusCode = 404;
+      throw error;
+    });
+
+    const response = await request(createTestApp())
+      .get(`/api/v1/products/manage/${PRODUCT_ID}`);
+
+    assert.equal(response.status, 404);
+    assert.equal(response.body.message, "Product not found.");
+  });
+});
 describe("POST /api/v1/products", () => {
   it("allows staff to create a product using the authenticated user ID", async (t) => {
     let receivedData;

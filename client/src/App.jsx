@@ -14,6 +14,8 @@ import MyOrdersPage from "./pages/MyOrdersPage";
 import OrderDetailsPage from "./pages/OrderDetailsPage";
 import AdminOrdersPage from "./pages/AdminOrdersPage";
 import AdminOrderDetailsPage from "./pages/AdminOrderDetailsPage";
+import AdminProductsPage from "./pages/AdminProductsPage";
+import AdminProductFormPage from "./pages/AdminProductFormPage";
 import "./App.css";
 
 function App() {
@@ -36,6 +38,15 @@ function App() {
         <Route path="/orders" element={<MyOrdersPage />} />
         <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
         <Route path="/manage/orders" element={<AdminOrdersPage />} />
+        <Route
+          path="/manage/products/new"
+          element={<AdminProductFormPage />}
+        />
+        <Route
+          path="/manage/products/:productId/edit"
+          element={<AdminProductFormPage />}
+        />
+        <Route path="/manage/products" element={<AdminProductsPage />} />
         <Route path="/manage/orders/:orderId" element={<AdminOrderDetailsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

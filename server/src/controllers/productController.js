@@ -1,8 +1,6 @@
 ﻿import productService from "../services/productService.js";
 
-export const createProductController = ({
-  service = productService,
-} = {}) => {
+export const createProductController = ({ service = productService } = {}) => {
   const listProducts = async (req, res, next) => {
     try {
       const result = await service.listProducts(req.validated.query);
@@ -29,11 +27,24 @@ export const createProductController = ({
     }
   };
 
+  const getManagedProductById = async (req, res, next) => {
+    try {
+      const product = await service.getManagedProductById(
+        req.validated.params.id,
+      );
+
+      return res.status(200).json({
+        success: true,
+        data: { product },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  };
+
   const getProductBySlug = async (req, res, next) => {
     try {
-      const product = await service.getProductBySlug(
-        req.validated.params.slug,
-      );
+      const product = await service.getProductBySlug(req.validated.params.slug);
 
       return res.status(200).json({
         success: true,
@@ -46,10 +57,7 @@ export const createProductController = ({
 
   const createProduct = async (req, res, next) => {
     try {
-      const product = await service.createProduct(
-        req.body,
-        req.auth.userId,
-      );
+      const product = await service.createProduct(req.body, req.auth.userId);
 
       return res.status(201).json({
         success: true,
@@ -116,6 +124,7 @@ export const createProductController = ({
   return {
     listProducts,
     getManagedProducts,
+    getManagedProductById,
     getProductBySlug,
     createProduct,
     updateProduct,
@@ -129,6 +138,7 @@ const productController = createProductController();
 export const {
   listProducts,
   getManagedProducts,
+  getManagedProductById,
   getProductBySlug,
   createProduct,
   updateProduct,
