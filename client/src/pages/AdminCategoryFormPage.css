@@ -1,0 +1,118 @@
+﻿.admin-category-form-page {
+  width: min(100% - 2rem, 800px);
+  margin: 0 auto;
+  padding: 2.5rem 0 4rem;
+}
+
+.admin-category-form-heading {
+  margin-bottom: 1.75rem;
+}
+
+.admin-category-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+  color: var(--color-text-secondary, #64748b);
+  text-decoration: none;
+}
+
+.admin-category-form-heading h1 {
+  margin: 0.35rem 0;
+}
+
+.admin-category-form-heading > p:last-child {
+  color: var(--color-text-secondary, #64748b);
+}
+
+.admin-category-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.admin-category-form-section {
+  display: grid;
+  gap: 1.15rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 12px;
+  background: var(--color-surface, #fff);
+}
+
+.admin-category-form-field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.admin-category-form-field label {
+  font-weight: 600;
+}
+
+.admin-category-form-field input,
+.admin-category-form-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--color-border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+}
+
+.admin-category-form-field textarea {
+  resize: vertical;
+}
+
+.admin-category-form-field input:focus,
+.admin-category-form-field textarea:focus {
+  outline: 2px solid var(--color-primary, #2563eb);
+  outline-offset: 2px;
+}
+
+.admin-category-form-field .field-hint {
+  color: var(--color-text-secondary, #64748b);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.admin-category-form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.admin-category-form-message {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.admin-category-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .admin-category-form-section {
+    padding: 1rem;
+  }
+
+  .admin-category-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .admin-category-form-actions .button {
+    justify-content: center;
+    width: 100%;
+  }
+}

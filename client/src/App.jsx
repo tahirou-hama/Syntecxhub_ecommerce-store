@@ -16,6 +16,8 @@ import AdminOrdersPage from "./pages/AdminOrdersPage";
 import AdminOrderDetailsPage from "./pages/AdminOrderDetailsPage";
 import AdminProductsPage from "./pages/AdminProductsPage";
 import AdminProductFormPage from "./pages/AdminProductFormPage";
+import AdminCategoriesPage from "./pages/AdminCategoriesPage";
+import AdminCategoryFormPage from "./pages/AdminCategoryFormPage";
 import "./App.css";
 
 function App() {
@@ -46,6 +48,12 @@ function App() {
           path="/manage/products/:productId/edit"
           element={<AdminProductFormPage />}
         />
+        <Route path="/manage/categories/new" element={<AdminCategoryFormPage />} />
+        <Route
+          path="/manage/categories/:categoryId/edit"
+          element={<AdminCategoryFormPage />}
+        />
+        <Route path="/manage/categories" element={<AdminCategoriesPage />} />
         <Route path="/manage/products" element={<AdminProductsPage />} />
         <Route path="/manage/orders/:orderId" element={<AdminOrderDetailsPage />} />
         <Route path="*" element={<NotFoundPage />} />

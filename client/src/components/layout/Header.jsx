@@ -79,6 +79,14 @@ function Header() {
                 >
                   Manage Products
                 </NavLink>
+
+                <NavLink
+                  to="/manage/categories"
+                  className={navClass}
+                  onClick={closeMenu}
+                >
+                  Manage Categories
+                </NavLink>
               </>
             )}
 

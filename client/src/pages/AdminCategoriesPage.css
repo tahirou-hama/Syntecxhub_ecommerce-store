@@ -1,0 +1,231 @@
+﻿.admin-categories-page {
+  width: min(1100px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 48px 0 80px;
+}
+
+.admin-categories-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.admin-categories-heading h1 {
+  margin: 8px 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 500;
+}
+
+.admin-categories-heading > div > p:last-child {
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.admin-categories-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-categories-summary > div {
+  display: grid;
+  gap: 5px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+}
+
+.admin-categories-summary strong {
+  font-size: 1.7rem;
+  font-weight: 600;
+}
+
+.admin-categories-summary span {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.admin-categories-list {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-category-card {
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-white);
+}
+
+.admin-category-information {
+  min-width: 0;
+}
+
+.admin-category-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.admin-category-title-row h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-category-status {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.admin-category-status.is-active {
+  background: #e8f3e9;
+  color: #28623a;
+}
+
+.admin-category-status.is-inactive {
+  background: #f1eeee;
+  color: #685e5e;
+}
+
+.admin-category-description {
+  margin: 10px 0;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.admin-category-details {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-category-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.admin-category-actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 39px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
+
+.admin-categories-error,
+.admin-categories-state,
+.admin-categories-empty,
+.admin-categories-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  line-height: 1.6;
+}
+
+.admin-categories-error {
+  margin-bottom: 20px;
+  background: #fff7f3;
+  color: var(--color-accent-dark);
+}
+
+.admin-categories-error button {
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-categories-state {
+  justify-content: center;
+  color: var(--color-muted);
+}
+
+.admin-categories-empty,
+.admin-categories-message {
+  flex-direction: column;
+  justify-content: center;
+  max-width: 560px;
+  margin: 50px auto;
+  padding: 36px;
+  text-align: center;
+}
+
+.admin-categories-empty h2,
+.admin-categories-message h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+.admin-categories-empty p,
+.admin-categories-message p {
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.admin-categories-success {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #166534;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .admin-categories-page {
+    width: calc(100% - 32px);
+    padding-top: 34px;
+  }
+
+  .admin-categories-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-categories-summary {
+    gap: 9px;
+  }
+
+  .admin-categories-summary > div {
+    padding: 13px;
+  }
+
+  .admin-categories-summary strong {
+    font-size: 1.35rem;
+  }
+
+  .admin-category-card {
+    padding: 17px;
+  }
+
+  .admin-category-actions {
+    flex-direction: column;
+  }
+
+  .admin-category-actions .button {
+    width: 100%;
+  }
+}
