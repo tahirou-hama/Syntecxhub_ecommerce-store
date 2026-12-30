@@ -31,6 +31,7 @@ const createDependencies = ({
   products = [],
   total = products.length,
   product = null,
+  category = { name: "Electronics", nameKey: "electronics", isActive: true },
   updateResult = { _id: productId, ...validProduct },
   createResult = { _id: productId, ...validProduct },
   createError = null,
@@ -40,6 +41,7 @@ const createDependencies = ({
     find: [],
     countDocuments: [],
     findOne: [],
+    categoryFindOne: [],
     findById: [],
     create: [],
     findByIdAndUpdate: [],
@@ -111,9 +113,16 @@ const createDependencies = ({
     },
   };
 
+  const CategoryModel = {
+    findOne: async (filter) => {
+      calls.categoryFindOne.push(filter);
+      return category;
+    },
+  };
+
   return {
     calls,
-    productService: createProductService({ ProductModel }),
+    productService: createProductService({ ProductModel, CategoryModel }),
   };
 };
 
@@ -381,6 +390,39 @@ describe("Product service creation", () => {
     assert.equal("role" in calls.create[0], false);
   });
 
+  it("rejects creation with an unknown category", async () => {
+    const { productService, calls } = createDependencies({
+      category: null,
+    });
+
+    await assert.rejects(
+      productService.createProduct(validProduct, userId),
+      (error) => error.statusCode === 400,
+    );
+
+    assert.equal(calls.create.length, 0);
+    assert.deepEqual(calls.categoryFindOne[0], {
+      nameKey: "electronics",
+    });
+  });
+
+  it("rejects creation with an inactive category", async () => {
+    const { productService, calls } = createDependencies({
+      category: {
+        name: "Electronics",
+        nameKey: "electronics",
+        isActive: false,
+      },
+    });
+
+    await assert.rejects(
+      productService.createProduct(validProduct, userId),
+      (error) => error.statusCode === 400,
+    );
+
+    assert.equal(calls.create.length, 0);
+  });
+
   it("converts duplicate SKU or slug errors into HTTP 409", async () => {
     const duplicateError = new Error("Duplicate SKU");
     duplicateError.code = 11000;
@@ -460,6 +502,91 @@ describe("Product service updates", () => {
         updatedBy: userId,
       },
     });
+  });
+
+  it("allows changing to another active category", async () => {
+    const { productService, calls } = createDependencies({
+      product: { category: "Electronics" },
+      category: {
+        name: "Home & Office",
+        nameKey: "home & office",
+        isActive: true,
+      },
+    });
+
+    await productService.updateProduct(
+      productId,
+      { category: "Home & Office" },
+      userId,
+    );
+
+    assert.equal(calls.findById[0], productId);
+    assert.equal(
+      calls.findByIdAndUpdate[0].update.$set.category,
+      "Home & Office",
+    );
+  });
+
+  it("rejects changing to an inactive category", async () => {
+    const { productService, calls } = createDependencies({
+      product: { category: "Electronics" },
+      category: {
+        name: "Cosmetics",
+        nameKey: "cosmetics",
+        isActive: false,
+      },
+    });
+
+    await assert.rejects(
+      productService.updateProduct(
+        productId,
+        { category: "Cosmetics" },
+        userId,
+      ),
+      (error) => error.statusCode === 400,
+    );
+
+    assert.equal(calls.findByIdAndUpdate.length, 0);
+  });
+
+  it("allows retaining the current category after it becomes inactive", async () => {
+    const { productService, calls } = createDependencies({
+      product: { category: "Electronics" },
+      category: {
+        name: "Electronics",
+        nameKey: "electronics",
+        isActive: false,
+      },
+    });
+
+    await productService.updateProduct(
+      productId,
+      { category: "Electronics" },
+      userId,
+    );
+
+    assert.equal(calls.findByIdAndUpdate.length, 1);
+    assert.equal(
+      calls.findByIdAndUpdate[0].update.$set.category,
+      "Electronics",
+    );
+  });
+
+  it("returns 404 when changing the category of a missing product", async () => {
+    const { productService, calls } = createDependencies({
+      product: null,
+    });
+
+    await assert.rejects(
+      productService.updateProduct(
+        productId,
+        { category: "Electronics" },
+        userId,
+      ),
+      (error) => error.statusCode === 404,
+    );
+
+    assert.equal(calls.findByIdAndUpdate.length, 0);
   });
 
   it("returns 404 when updating a missing product", async () => {

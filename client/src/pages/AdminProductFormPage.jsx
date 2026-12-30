@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { AlertCircle, ArrowLeft, Save } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import productService from "../features/products/productService";
+import categoryService from "../features/categories/categoryService";
 import {
   formatPriceInput,
   getPriceInputStep,
@@ -49,6 +50,48 @@ function AdminProductFormPage() {
   const [error, setError] = useState("");
   const [productLoadFailed, setProductLoadFailed] = useState(false);
   const [slugWasEdited, setSlugWasEdited] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState("");
+  const [originalCategory, setOriginalCategory] = useState("");
+
+  useEffect(() => {
+    if (isAuthLoading || !canManageProducts) {
+      return undefined;
+    }
+
+    let isCurrentRequest = true;
+
+    const loadCategories = async () => {
+      setCategoriesLoading(true);
+      setCategoriesError("");
+
+      try {
+        const result = await categoryService.getCategories();
+
+        if (isCurrentRequest) {
+          setCategories(result);
+        }
+      } catch (requestError) {
+        if (isCurrentRequest) {
+          setCategoriesError(
+            requestError.response?.data?.message ||
+              "We could not retrieve active categories. Please try again.",
+          );
+        }
+      } finally {
+        if (isCurrentRequest) {
+          setCategoriesLoading(false);
+        }
+      }
+    };
+
+    loadCategories();
+
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [isAuthLoading, canManageProducts]);
 
   useEffect(() => {
     if (isAuthLoading || !canManageProducts || !isEditing) {
@@ -82,6 +125,7 @@ function AdminProductFormPage() {
           images: (product.images ?? []).join("\n"),
         });
 
+        setOriginalCategory(product.category ?? "");
         setSlugWasEdited(true);
       } catch (requestError) {
         if (isCurrentRequest) {
@@ -164,8 +208,26 @@ function AdminProductFormPage() {
       return "SKU must contain 2–64 uppercase letters or numbers, with optional single hyphens or underscores.";
     }
 
-    if (category.length < 2 || category.length > 80) {
-      return "Category must contain between 2 and 80 characters.";
+    if (categoriesLoading) {
+      return "Please wait while categories are loading.";
+    }
+
+    if (categoriesError) {
+      return "Categories could not be loaded. Please retry before saving.";
+    }
+
+    const isActiveCategory = categories.some(
+      (item) => item.name === category,
+    );
+    const isUnchangedExistingCategory =
+      isEditing && category === originalCategory;
+
+    if (
+      category.length < 2 ||
+      category.length > 80 ||
+      (!isActiveCategory && !isUnchangedExistingCategory)
+    ) {
+      return "Select an active category from the list.";
     }
 
     let priceAmount;
@@ -425,15 +487,52 @@ function AdminProductFormPage() {
 
             <div className="admin-product-form-field">
               <label htmlFor="product-category">Category</label>
-              <input
+              <select
                 id="product-category"
                 name="category"
                 value={form.category}
                 onChange={handleChange}
-                minLength={2}
-                maxLength={80}
+                disabled={categoriesLoading || Boolean(categoriesError)}
                 required
-              />
+              >
+                <option value="">Select a category</option>
+
+                {isEditing &&
+                  originalCategory &&
+                  !categories.some(
+                    (item) => item.name === originalCategory,
+                  ) && (
+                    <option value={originalCategory}>
+                      {originalCategory} (inactive — current product)
+                    </option>
+                  )}
+
+                {categories.map((category) => (
+                  <option key={category._id} value={category.name}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+
+              {categoriesLoading && (
+                <span className="field-hint">Loading categories...</span>
+              )}
+
+              {categoriesError && (
+                <span className="field-hint" role="alert">
+                  {categoriesError}{" "}
+                  <Link to="/manage/categories">Manage categories</Link>
+                </span>
+              )}
+
+              {!categoriesLoading &&
+                !categoriesError &&
+                categories.length === 0 && (
+                  <span className="field-hint">
+                    No active categories are available.{" "}
+                    <Link to="/manage/categories">Manage categories</Link>
+                  </span>
+                )}
             </div>
           </div>
         </section>

@@ -1,4 +1,5 @@
 import Product from "../models/Product.js";
+import Category from "../models/Category.js";
 
 const createHttpError = (message, statusCode) => {
   const error = new Error(message);
@@ -49,7 +50,40 @@ const getProductFields = (data) => {
 
 export const createProductService = ({
   ProductModel = Product,
+  CategoryModel = Category,
 } = {}) => {
+  const resolveCategoryName = async (
+    categoryName,
+    { currentCategory, allowUnchangedInactive = false } = {},
+  ) => {
+    const nameKey = categoryName.trim().toLowerCase();
+    const category = await CategoryModel.findOne({ nameKey });
+
+    if (!category) {
+      throw createHttpError(
+        "Select an existing active category.",
+        400,
+      );
+    }
+
+    if (!category.isActive) {
+      const isUnchangedCategory =
+        allowUnchangedInactive &&
+        currentCategory?.trim().toLowerCase() === nameKey;
+
+      if (isUnchangedCategory) {
+        return currentCategory;
+      }
+
+      throw createHttpError(
+        "Select an existing active category.",
+        400,
+      );
+    }
+
+    return category.name;
+  };
+
   const findProducts = async (query, includeArchived) => {
     const {
       page,
@@ -154,6 +188,10 @@ export const createProductService = ({
   const createProduct = async (data, userId) => {
     const productData = getProductFields(data);
 
+    productData.category = await resolveCategoryName(
+      productData.category,
+    );
+
     try {
       return await ProductModel.create({
         ...productData,
@@ -170,6 +208,22 @@ export const createProductService = ({
 
   const updateProduct = async (productId, data, userId) => {
     const productData = getProductFields(data);
+
+    if (productData.category !== undefined) {
+      const existingProduct = await ProductModel.findById(productId);
+
+      if (!existingProduct) {
+        throw createNotFoundError();
+      }
+
+      productData.category = await resolveCategoryName(
+        productData.category,
+        {
+          currentCategory: existingProduct.category,
+          allowUnchangedInactive: true,
+        },
+      );
+    }
 
     try {
       const product = await ProductModel.findByIdAndUpdate(
