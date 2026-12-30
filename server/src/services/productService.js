@@ -1,4 +1,4 @@
-﻿import Product from "../models/Product.js";
+import Product from "../models/Product.js";
 
 const createHttpError = (message, statusCode) => {
   const error = new Error(message);
@@ -129,6 +129,15 @@ export const createProductService = ({
   const getManagedProducts = async (query) =>
     findProducts(query, true);
 
+  const getManagedProductById = async (productId) => {
+    const product = await ProductModel.findById(productId);
+
+    if (!product) {
+      throw createNotFoundError();
+    }
+
+    return product;
+  };
   const getProductBySlug = async (slug) => {
     const product = await ProductModel.findOne({
       slug,
@@ -238,6 +247,7 @@ export const createProductService = ({
   return {
     listProducts,
     getManagedProducts,
+    getManagedProductById,
     getProductBySlug,
     createProduct,
     updateProduct,

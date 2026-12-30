@@ -63,13 +63,23 @@ function Header() {
           {!isLoading &&
             isAuthenticated &&
             ["staff", "admin"].includes(user?.role) && (
-              <NavLink
-                to="/manage/orders"
-                className={navClass}
-                onClick={closeMenu}
-              >
-                Manage Orders
-              </NavLink>
+              <>
+                <NavLink
+                  to="/manage/orders"
+                  className={navClass}
+                  onClick={closeMenu}
+                >
+                  Manage Orders
+                </NavLink>
+
+                <NavLink
+                  to="/manage/products"
+                  className={navClass}
+                  onClick={closeMenu}
+                >
+                  Manage Products
+                </NavLink>
+              </>
             )}
 
           {!isLoading && !isAuthenticated && (

@@ -1,4 +1,4 @@
-﻿import { describe, it } from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import { createProductService } from "../../../src/services/productService.js";
@@ -40,6 +40,7 @@ const createDependencies = ({
     find: [],
     countDocuments: [],
     findOne: [],
+    findById: [],
     create: [],
     findByIdAndUpdate: [],
     sort: [],
@@ -78,6 +79,11 @@ const createDependencies = ({
 
     findOne: async (filter) => {
       calls.findOne.push(filter);
+      return product;
+    },
+
+    findById: async (id) => {
+      calls.findById.push(id);
       return product;
     },
 
@@ -292,6 +298,29 @@ describe("Product service listing", () => {
 });
 
 describe("Product service details", () => {
+  it("returns a managed product by ID, including archived products", async () => {
+    const product = {
+      _id: productId,
+      ...validProduct,
+      isActive: false,
+    };
+    const { productService, calls } = createDependencies({ product });
+    const result = await productService.getManagedProductById(productId);
+    assert.equal(result, product);
+    assert.deepEqual(calls.findById, [productId]);
+  });
+  it("returns 404 when a managed product ID does not exist", async () => {
+    const { productService, calls } = createDependencies();
+    await assert.rejects(
+      productService.getManagedProductById(productId),
+      (error) => {
+        assert.equal(error.statusCode, 404);
+        assert.equal(error.message, "Product not found.");
+        return true;
+      },
+    );
+    assert.deepEqual(calls.findById, [productId]);
+  });
   it("returns an active product by slug", async () => {
     const product = { _id: productId, ...validProduct };
     const { productService, calls } = createDependencies({ product });
