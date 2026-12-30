@@ -87,6 +87,7 @@ export const createOrderService = ({
 
     const [orders, total] = await Promise.all([
       OrderModel.find(filter)
+        .populate("customer", "firstName lastName email")
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(limit),
@@ -106,7 +107,7 @@ export const createOrderService = ({
   };
 
   const getManagedOrderById = async (orderId) => {
-    const order = await OrderModel.findById(orderId);
+    const order = await OrderModel.findById(orderId).populate("customer", "firstName lastName email");
 
     if (!order) {
       throw createNotFoundError();

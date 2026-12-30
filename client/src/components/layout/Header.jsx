@@ -60,6 +60,18 @@ function Header() {
             </NavLink>
           )}
 
+          {!isLoading &&
+            isAuthenticated &&
+            ["staff", "admin"].includes(user?.role) && (
+              <NavLink
+                to="/manage/orders"
+                className={navClass}
+                onClick={closeMenu}
+              >
+                Manage Orders
+              </NavLink>
+            )}
+
           {!isLoading && !isAuthenticated && (
             <>
               <NavLink to="/login" className={navClass} onClick={closeMenu}>
