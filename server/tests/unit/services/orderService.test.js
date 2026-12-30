@@ -9,8 +9,12 @@ const STAFF_ID = "cccccccccccccccccccccccc";
 const ORDER_ID = "dddddddddddddddddddddddd";
 const PRODUCT_ID = "eeeeeeeeeeeeeeeeeeeeeeee";
 
-const createQuery = (value) => ({
+const createQuery = (value, onPopulate = () => {}) => ({
   session() {
+    return this;
+  },
+  populate(path, select) {
+    onPopulate({ path, select });
     return this;
   },
   then(resolve, reject) {
@@ -48,6 +52,7 @@ const createHarness = ({
     findById: [],
     findOneAndUpdate: [],
     productUpdates: [],
+    populate: [],
     sort: [],
     skip: [],
     limit: [],
@@ -59,6 +64,25 @@ const createHarness = ({
       calls.find.push(filter);
 
       return {
+        populate: (path, select) => {
+          calls.populate.push({ path, select });
+          return {
+            sort: (sort) => {
+              calls.sort.push(sort);
+              return {
+                skip: (skip) => {
+                  calls.skip.push(skip);
+                  return {
+                    limit: async (limit) => {
+                      calls.limit.push(limit);
+                      return orders;
+                    },
+                  };
+                },
+              };
+            },
+          };
+        },
         sort: (sort) => {
           calls.sort.push(sort);
 
@@ -98,7 +122,10 @@ const createHarness = ({
 
     findById: (id) => {
       calls.findById.push(id);
-      return createQuery(id === ORDER_ID ? order : null);
+      return createQuery(
+        id === ORDER_ID ? order : null,
+        (selection) => calls.populate.push(selection),
+      );
     },
 
     findOneAndUpdate: async (filter, update, options) => {
@@ -222,14 +249,22 @@ describe("Order service staff management", () => {
       status: "processing",
     });
     assert.equal(calls.skip[0], 10);
+    assert.deepEqual(calls.populate[0], {
+      path: "customer",
+      select: "firstName lastName email",
+    });
   });
 
   it("retrieves an order by ID for staff management", async () => {
-    const { orderService } = createHarness();
+    const { orderService, calls } = createHarness();
 
     const result = await orderService.getManagedOrderById(ORDER_ID);
 
     assert.equal(result._id, ORDER_ID);
+    assert.deepEqual(calls.populate[0], {
+      path: "customer",
+      select: "firstName lastName email",
+    });
   });
 });
 
